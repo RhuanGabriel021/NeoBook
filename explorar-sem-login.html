@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>NeoBook - Explorar livros</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap / Ícones / Fonte -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #fffdf5, #fff3c4);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #ffe57f, #ffd24d);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+    }
+
+    .navbar-brand span {
+      font-size: 1.1rem;
+    }
+
+    .navbar-nav .nav-link {
+      font-weight: 500;
+      position: relative;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    .navbar-nav .nav-link:hover {
+      opacity: 0.9;
+    }
+
+    .navbar-nav .nav-link.active {
+      font-weight: 600;
+    }
+
+    .navbar-nav .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+    }
+
+    /* BOTÃO PRIMÁRIO PADRÃO */
+    .btn-primary {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: linear-gradient(135deg, #f6d365, #f79f47);
+      border: none;
+      color: #fff;
+    }
+
+    /* Botão autenticação (sem login) */
+    .btn-auth {
+      border-radius: 999px;
+      padding: 0.35rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1.5px solid rgba(0, 0, 0, 0.04);
+      background: #fffdf5;
+      color: #5a4200;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-auth i {
+      font-size: 1rem;
+    }
+
+    .btn-auth:hover {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    .btn-auth:active {
+      transform: scale(0.97);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(0,0,0,0.08);
+    }
+
+    @media (max-width: 576px) {
+      .btn-auth span {
+        display: none;
+      }
+
+      .btn-auth::after {
+        content: "Entrar";
+      }
+    }
+
+    /* BUSCA NA NAVBAR */
+    .search-wrapper {
+      max-width: 230px;
+      position: relative;
+    }
+
+    .search-input {
+      border-radius: 999px;
+      padding-inline: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .search-btn {
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding-inline: 0.8rem;
+    }
+
+    /* Sugestões de busca com capa */
+    .search-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: #fffdf5;
+      border-radius: 0.75rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.08);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 1050;
+      font-size: 0.9rem;
+    }
+
+    .search-suggestion-item {
+      padding: 0.45rem 0.65rem;
+      cursor: pointer;
+    }
+
+    .search-suggestion-item:hover {
+      background: rgba(242, 201, 76, 0.15);
+    }
+
+    .search-suggestion-item-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .search-suggestion-cover-wrapper {
+      width: 32px;
+      height: 48px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff5cc;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .search-suggestion-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .search-suggestion-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-suggestion-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .search-suggestion-meta {
+      font-size: 0.8rem;
+      color: #666;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .search-thumb-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        #ffe57f 0%,
+        #fff3c4 30%,
+        #ffe57f 60%,
+        #ffd24d 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    .search-thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe57f, #ffd24d);
+      color: #5a4200;
+      font-size: 1.3rem;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* HEADER EXPLORAR */
+    .explorar-header {
+      background: linear-gradient(135deg, #fff7d1, #ffe9a3);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .explorar-badges .badge {
+      border-radius: 999px;
+      background: #fffdf5;
+      color: #5a4200;
+      font-weight: 500;
+    }
+
+    /* CARD DE LIVRO */
+    .book-card {
+      position: relative;
+      width: 180px;
+      min-width: 180px;
+      border-radius: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      background-color: #fffdf5;
+      overflow: hidden;
+    }
+
+    .book-card .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 0.6rem 0.75rem 0.75rem;
+    }
+
+    .book-card h5 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      line-height: 1.3;
+      height: calc(1.3em * 2);
+      overflow: hidden;
+    }
+
+    .book-card p {
+      font-size: 12px;
+      margin-bottom: 6px;
+      line-height: 1.3;
+      height: calc(1.3em * 2);
+      overflow: hidden;
+    }
+
+    .book-card .book-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .book-card .btn {
+      margin-top: 0;
+    }
+
+    .ver-btn {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-like {
+      height: 32px;
+      width: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      border-radius: 10px;
+      z-index: 2;
+    }
+
+    .btn-like.active {
+      background-color: #e63946;
+      color: #fff;
+      border-color: #e63946;
+    }
+
+    /* Wrapper da capa dentro do card */
+    .book-cover-wrapper {
+      width: 100%;
+      height: 150px;
+      background: #fff5cc;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .book-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 8px;
+      display: block;
+    }
+
+    .book-cover-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        #ffe57f 0%,
+        #fff3c4 30%,
+        #ffe57f 60%,
+        #ffd24d 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    .book-cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe57f, #ffd24d);
+      color: #5a4200;
+      font-size: 2.4rem;
+    }
+
+    /* MODAL */
+    .modal-content {
+      border-radius: 16px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      background: #fffef8;
+    }
+
+    .modal-header {
+      border-bottom-color: rgba(0,0,0,0.05);
+    }
+
+    .modal-footer {
+      border-top-color: rgba(0,0,0,0.05);
+    }
+
+    .modal-title {
+      font-weight: 600;
+    }
+
+    .modal-img {
+      max-width: 200px;
+      width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .modal-genres span {
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-right: 5px;
+      padding: 2px 8px;
+      background-color: #ffe57f;
+      color: #5a4200;
+    }
+
+    .modal-body-scroll {
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .modal-cover-wrapper {
+      position: relative;
+      width: 200px;
+      height: 280px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .modal-cover-wrapper .modal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff5cc;
+      border-radius: 12px;
+    }
+
+    .modal-cover-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe57f, #ffd24d);
+      color: #5a4200;
+    }
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(90deg, #fff0b3, #ffe57f);
+      color: #5a4200;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      margin-bottom: 0;
+    }
+
+    footer .footer-links a {
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.65);
+      text-decoration: none;
+      margin: 0 4px;
+    }
+
+    footer .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 576px) {
+      .modal-dialog {
+        max-width: 95%;
+        margin: 1rem;
+      }
+
+      .modal-body {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .modal-img {
+        max-width: 150px;
+        margin-bottom: 1rem;
+      }
+
+      footer .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.4rem;
+      }
+    }
+
+    /* Caixa de ordenação (pill) */
+    .ordenacao-wrapper {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.75rem;
+      border-radius: 999px;
+      background: #fffdf5;
+      border: 1px solid rgba(0,0,0,0.10);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-size: 0.85rem;
+      color: #5a4200;
+    }
+
+    .ordenacao-wrapper i {
+      font-size: 0.95rem;
+    }
+
+    .ordenacao-select {
+      border: none;
+      background: transparent;
+      padding-left: 0;
+      padding-right: 0;
+      box-shadow: none;
+      font-size: 0.85rem;
+      color: #5a4200;
+    }
+
+    .ordenacao-select:focus {
+      box-shadow: none;
+      border: none;
+      outline: none;
+    }
+
+    /* Responsivo geral */
+    @media (max-width: 992px) {
+      .navbar-nav {
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar .container {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .navbar-brand span {
+        font-size: 1rem;
+      }
+
+      .explorar-header {
+        padding: 1.25rem 1.3rem;
+      }
+    }
+
+    /* ===========================
+       TEMA ESCURO (sem amarelo)
+       =========================== */
+    body.theme-dark {
+      background: radial-gradient(circle at top, #3b2f5c 0, #14121d 50%, #09080f 100%);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar {
+      background: linear-gradient(90deg, #3b2f5c, #5b3fa8);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .navbar-brand,
+    body.theme-dark .navbar-nav .nav-link {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link:hover,
+    body.theme-dark .navbar-nav .nav-link.active {
+      color: #ffffff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link.active::after {
+      background: linear-gradient(135deg, #8c7ae6, #4cc9f0);
+    }
+
+    /* hamburguer branco no dark */
+    body.theme-dark .navbar-toggler-icon {
+      filter: invert(1);
+    }
+
+    /* search na navbar no dark */
+    body.theme-dark .search-input {
+      background: #151320;
+      border-color: rgba(255,255,255,0.18);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-input::placeholder {
+      color: #8b83c7;
+    }
+
+    body.theme-dark .search-btn {
+      background: #1d1a2a;
+      border-color: rgba(255,255,255,0.35);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-btn:hover,
+    body.theme-dark .search-btn:focus {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    body.theme-dark .btn-primary {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      border: none;
+      color: #ffffff;
+    }
+
+    body.theme-dark .btn-primary:hover,
+    body.theme-dark .btn-primary:focus {
+      background: linear-gradient(135deg, #6f5fc2, #9b8cf2);
+      color: #ffffff;
+    }
+
+    body.theme-dark .btn-auth {
+      background: #1d1a2a;
+      color: #f5f4ff;
+      border-color: rgba(255,255,255,0.08);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .btn-auth:hover {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.8);
+    }
+
+    body.theme-dark .search-suggestions {
+      background: #1d1a2a;
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.8);
+    }
+
+    body.theme-dark .search-suggestion-item:hover {
+      background: rgba(140,122,230,0.18);
+    }
+
+    body.theme-dark .search-suggestion-meta {
+      color: #b3addf;
+    }
+
+    body.theme-dark .search-thumb-skeleton {
+      background: linear-gradient(
+        120deg,
+        #3b2f5c 0%,
+        #262137 30%,
+        #3b2f5c 60%,
+        #5b3fa8 100%
+      );
+      background-size: 200% 100%;
+    }
+
+    body.theme-dark .search-thumb-fallback {
+      background: linear-gradient(135deg, #3b2f5c, #5b3fa8);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .explorar-header {
+      background: radial-gradient(circle at top left, #3b2f5c 0, #1d1a2a 40%, #14121d 100%);
+      color: #f5f4ff;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.85);
+    }
+
+    body.theme-dark .explorar-header .text-muted {
+      color: #d4cff8 !important;
+    }
+
+    body.theme-dark .explorar-badges .badge {
+      background: rgba(15,12,32,0.9);
+      color: #e2dcff;
+      border: 1px solid rgba(140,122,230,0.5);
+    }
+
+    body.theme-dark .book-card {
+      background-color: #1d1a2a;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.9);
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+
+    body.theme-dark .book-card h5 {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .book-card p {
+      color: #c2bedf;
+    }
+
+    body.theme-dark .book-cover-wrapper {
+      background: #151320;
+    }
+
+    body.theme-dark .book-cover-skeleton {
+      background: linear-gradient(
+        120deg,
+        #3b2f5c 0%,
+        #262137 30%,
+        #3b2f5c 60%,
+        #5b3fa8 100%
+      );
+      background-size: 200% 100%;
+    }
+
+    body.theme-dark .book-cover-fallback {
+      background: linear-gradient(135deg, #3b2f5c, #5b3fa8);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .modal-content {
+      background: #1d1a2a;
+      color: #f5f4ff;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.9);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    body.theme-dark .modal-header,
+    body.theme-dark .modal-footer {
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    body.theme-dark .modal-genres span {
+      background-color: #3b2f5c;
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .modal-cover-wrapper .modal-img {
+      background: #151320;
+    }
+
+    body.theme-dark .modal-cover-fallback {
+      background: linear-gradient(135deg, #3b2f5c, #5b3fa8);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .ordenacao-wrapper {
+      background: #151320;
+      border-color: rgba(255,255,255,0.10);
+      color: #e2dcff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.7);
+    }
+
+    body.theme-dark .ordenacao-select {
+      color: #e2dcff;
+    }
+
+    body.theme-dark footer {
+      background: linear-gradient(90deg, #1a1725, #262137);
+      color: #dcd6ff;
+      border-top-color: rgba(255,255,255,0.08);
+    }
+
+    body.theme-dark footer p {
+      color: #dcd6ff;
+    }
+
+    body.theme-dark footer .footer-links a {
+      color: #e2dcff;
+    }
+
+    body.theme-dark footer .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    body.theme-dark .text-muted {
+      color: #b3addf !important;
+    }
+  </style>
+</head>
+
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand me-0 me-md-2" href="index.html">
+      <i class="bi bi-journal-richtext fs-3"></i>
+      <span>NeoBook</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Alternar navegação">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-md-4 me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="index.html">Início</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="explorar-sem-login.html">Explorar</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" id="linkMinhaBiblioteca">Minha Biblioteca</a>
+        </li>
+        <li class="nav-item">
+          <!-- Bloqueada para quem não está logado -->
+          <a class="nav-link" href="#" id="linkAtividade">Atividade</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- BUSCA -->
+        <form
+          id="searchForm"
+          class="d-flex align-items-center search-wrapper ms-md-0 ms-lg-2"
+          autocomplete="off"
+        >
+          <input
+            id="searchInput"
+            class="form-control me-2 search-input"
+            type="search"
+            placeholder="Buscar livros..."
+          >
+          <button class="btn btn-outline-dark search-btn" type="submit">
+            <i class="bi bi-search"></i>
+          </button>
+
+          <div id="searchSuggestions" class="search-suggestions d-none"></div>
+        </form>
+
+        <div class="nav-divider d-none d-md-block"></div>
+
+        <a href="login.html" class="btn-auth">
+          <i class="bi bi-person-circle"></i>
+          <span>Entrar ou cadastrar</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- CONTEÚDO -->
+<main>
+  <div class="container py-4 py-md-5">
+
+    <!-- HEADER EXPLORAR -->
+    <section class="explorar-header">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div>
+          <h2 class="fw-bold mb-1">Explorar livros</h2>
+          <p class="mb-1 text-muted" id="textoContexto">
+            Navegue pelo catálogo da NeoBook como visitante.
+          </p>
+          <small class="text-muted">
+            Entre ou cadastre-se para salvar favoritos e montar sua biblioteca.
+          </small>
+          <div class="explorar-badges mt-2">
+            <span class="badge" id="badgeFiltroPrincipal">Todos os livros</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRID DE RESULTADOS -->
+    <section>
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
+        <h6 class="fw-semibold mb-0">Resultados</h6>
+
+        <!-- SELECT DE ORDEM (alinhado à direita) -->
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-sm-end">
+          <div class="ordenacao-wrapper">
+            <i class="bi bi-arrow-down-up"></i>
+            <select id="selectOrdenacao" class="ordenacao-select">
+              <option value="tituloAsc" selected>Título (A-Z)</option>
+              <option value="tituloDesc">Título (Z-A)</option>
+              <option value="autorAsc">Autor (A-Z)</option>
+              <option value="autorDesc">Autor (Z-A)</option>
+            </select>
+          </div>
+          <small class="text-muted" id="labelOrdenacao">
+            Ordenado por título (A-Z)
+          </small>
+        </div>
+      </div>
+
+      <!-- CARDS CENTRALIZADOS -->
+      <div id="gridExplorar" class="d-flex flex-wrap gap-3 justify-content-center mb-3">
+        <!-- cards via JS -->
+      </div>
+
+      <p id="msgSemResultados" class="text-muted d-none">
+        Nenhum livro encontrado para esse filtro. Tente outro termo ou remova os filtros.
+      </p>
+    </section>
+  </div>
+</main>
+
+<!-- MODAL DE LIVRO -->
+<div class="modal fade" id="livroModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitulo"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+
+      <div class="modal-body modal-body-scroll d-flex flex-column flex-md-row gap-3">
+        <div class="modal-cover-wrapper" id="modalCoverWrapper">
+          <img id="modalCapa" class="modal-img d-none" src="" alt="Capa do livro">
+          <div class="modal-cover-fallback d-none" id="modalCoverFallback">
+            <i class="bi bi-journal-bookmark fs-1"></i>
+          </div>
+        </div>
+
+        <div>
+          <p><strong>Autor:</strong> <span id="modalAutor"></span></p>
+          <p><strong>Gênero:</strong> <span class="modal-genres" id="modalGenero"></span></p>
+          <p id="modalSinopse"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a href="#" class="btn btn-primary">Ler mais</a>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="py-3">
+  <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+    <p class="mb-2 mb-md-0">© 2025 NeoBook — Todos os direitos reservados.</p>
+    <div class="footer-links">
+      <a href="termos.html">Termos de uso</a>•
+      <a href="privacidade.html">Privacidade</a>•
+      <a href="contato.html">Contato</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Base fixa de livros -->
+<script src="livrosBase.js"></script>
+
+<script>
+  // =========================
+  // THEME GLOBAL
+  // =========================
+  const STORAGE_THEME_KEY    = 'neobook_theme';
+  const STORAGE_SETTINGS_KEY = 'neobook_user_settings';
+
+  function aplicarTemaNoBody(theme) {
+    if (theme === 'dark') {
+      document.body.classList.add('theme-dark');
+    } else {
+      document.body.classList.remove('theme-dark');
+    }
+  }
+
+  function aplicarTemaGlobalNeoBook() {
+    let theme = 'light';
+
+    try {
+      const salvo = localStorage.getItem(STORAGE_THEME_KEY);
+      if (salvo === 'dark' || salvo === 'light') {
+        theme = salvo;
+      } else {
+        const rawSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (rawSettings) {
+          const obj = JSON.parse(rawSettings);
+          if (obj && (obj.theme === 'dark' || obj.theme === 'light')) {
+            theme = obj.theme;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao ler tema global:', e);
+    }
+
+    aplicarTemaNoBody(theme);
+  }
+
+  // aplica o tema assim que o script carrega
+  aplicarTemaGlobalNeoBook();
+
+  // ========================
+  // CONFIG / CONSTANTES
+  // ========================
+  const OPENLIBRARY_SEARCH_BASE = 'https://openlibrary.org/search.json';
+  const OPENLIBRARY_BASE = 'https://openlibrary.org';
+  const OPENLIBRARY_COVER_BASE = 'https://covers.openlibrary.org/b';
+  const GOOGLE_BOOKS_BASE = 'https://www.googleapis.com/books/v1/volumes';
+
+  const TITULOS_MAIS_LIDOS_FIXOS = [
+    "Harry Potter e a Pedra Filosofal",
+    "O Senhor dos Anéis",
+    "O Pequeno Príncipe",
+    "1984",
+    "O Hobbit",
+    "Jogos Vorazes",
+    "Duna",
+    "A Culpa é das Estrelas",
+    "O Código Da Vinci",
+    "Cem Anos de Solidão",
+    "Drácula",
+    "Frankenstein",
+    "As Crônicas de Nárnia",
+    "A Revolução dos Bichos",
+    "Battle Royale"
+  ];
+
+  const LOGIN_ALERT_MSG = 'Para salvar favoritos, ver seu histórico de leitura ou sua biblioteca, entre ou cadastre-se na NeoBook.';
+
+  // Ordenação atual
+  let sortMode = 'tituloAsc';
+
+  // Bloquear acesso sem login (minha biblioteca / atividade)
+  document.addEventListener('DOMContentLoaded', function () {
+    const linkMinhaBiblioteca = document.getElementById('linkMinhaBiblioteca');
+    const linkAtividade = document.getElementById('linkAtividade');
+
+    if (linkMinhaBiblioteca) {
+      linkMinhaBiblioteca.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert(LOGIN_ALERT_MSG);
+        window.location.href = 'login.html';
+      });
+    }
+
+    if (linkAtividade) {
+      linkAtividade.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert(LOGIN_ALERT_MSG);
+        window.location.href = 'login.html';
+      });
+    }
+  });
+
+  let TODOS_LIVROS_UI = [];
+  let LIVROS_POPULARES = [];
+
+  // ========================
+  // Cache de capas
+  // ========================
+  const coverCacheMemory = {};
+  const COVER_CACHE_PREFIX = 'neobook_cover_';
+  const COVER_CACHE_NONE = '__none__';
+
+  function getCoverCacheKey(livro) {
+    const t = (livro.titulo || '').toLowerCase().trim();
+    const a = (livro.autor || '').toLowerCase().trim();
+    return t + '|' + a;
+  }
+
+  function getCoverCache(key) {
+    if (key in coverCacheMemory) {
+      return coverCacheMemory[key] === COVER_CACHE_NONE
+        ? null
+        : coverCacheMemory[key];
+    }
+
+    try {
+      const stored = localStorage.getItem(COVER_CACHE_PREFIX + key);
+      if (stored === null || stored === undefined) return undefined;
+      coverCacheMemory[key] = stored;
+      return stored === COVER_CACHE_NONE ? null : stored;
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  function setCoverCache(key, urlOrNull) {
+    const value = urlOrNull || COVER_CACHE_NONE;
+    coverCacheMemory[key] = value;
+    try {
+      localStorage.setItem(COVER_CACHE_PREFIX + key, value);
+    } catch (e) {}
+  }
+
+  // ========================
+  // Helpers de base / UI
+  // ========================
+  function mapLivroBaseParaUiLocal(livroBase) {
+    if (typeof mapLivroBaseParaUi === 'function') {
+      return mapLivroBaseParaUi(livroBase);
+    }
+
+    const generoPrincipal = Array.isArray(livroBase.generos) && livroBase.generos.length > 0
+      ? livroBase.generos[0]
+      : 'Livro';
+
+    const capa = 'https://via.placeholder.com/150x220?text=' +
+      encodeURIComponent(livroBase.titulo || 'Livro');
+
+    return {
+      titulo: livroBase.titulo,
+      autor: livroBase.autor,
+      capa: capa,
+      descricao: livroBase.sinopse,
+      genero: generoPrincipal,
+      _meta: {}
+    };
+  }
+
+  function carregarLivrosDaBase() {
+    if (typeof getLivrosBase !== 'function') {
+      console.error('getLivrosBase não encontrado. Verifique se livrosBase.js está incluído.');
+      return;
+    }
+
+    const todos = getLivrosBase(); // TODOS os livros
+    const uiLivros = todos.map(mapLivroBaseParaUiLocal);
+    TODOS_LIVROS_UI = uiLivros;
+
+    // "Mais lidos" = todos os livros, priorizando títulos fixos
+    const popularesFixos = [];
+
+    TITULOS_MAIS_LIDOS_FIXOS.forEach(function (tituloFix) {
+      const encontrado = uiLivros.find(function (liv) {
+        return (liv.titulo || '').toLowerCase().trim() ===
+               tituloFix.toLowerCase().trim();
+      });
+      if (encontrado) popularesFixos.push(encontrado);
+    });
+
+    const usados = new Set(popularesFixos.map(function (l) { return l.titulo; }));
+    uiLivros.forEach(function (liv) {
+      if (!usados.has(liv.titulo)) {
+        popularesFixos.push(liv);
+        usados.add(liv.titulo);
+      }
+    });
+
+    LIVROS_POPULARES = popularesFixos;
+  }
+
+  // ========================
+  // CAPAS - múltiplas APIs
+  // ========================
+  async function apiOpenLibrarySearch(livro, ctx) {
+    const titulo = (livro.titulo || '').trim();
+    const autor = (livro.autor || '').trim();
+
+    if (!titulo) return null;
+
+    const params = new URLSearchParams();
+    params.set('title', titulo);
+    if (autor) params.set('author', autor);
+    params.set('limit', '1');
+
+    const resp = await fetch(OPENLIBRARY_SEARCH_BASE + '?' + params.toString());
+    if (!resp.ok) return null;
+
+    const data = await resp.json();
+    if (!data.docs || !data.docs.length) return null;
+
+    const doc = data.docs[0];
+    ctx.openLibDoc = doc;
+
+    if (doc.cover_i) {
+      return OPENLIBRARY_COVER_BASE + '/id/' + doc.cover_i + '-M.jpg';
+    }
+
+    if (doc.key) ctx.openLibWorkKey = doc.key;
+    if (doc.edition_key && doc.edition_key.length) {
+      ctx.openLibEditionKey = doc.edition_key[0];
+    }
+    if (doc.isbn && doc.isbn.length) {
+      ctx.isbn = doc.isbn[0];
+    }
+
+    return null;
+  }
+
+  async function apiOpenLibraryWorks(livro, ctx) {
+    const workKey = ctx.openLibWorkKey;
+    if (!workKey) return null;
+
+    const resp = await fetch(OPENLIBRARY_BASE + workKey + '.json');
+    if (!resp.ok) return null;
+
+    const data = await resp.json();
+    if (!data.covers || !data.covers.length) return null;
+
+    const coverId = data.covers[0];
+    return OPENLIBRARY_COVER_BASE + '/id/' + coverId + '-M.jpg';
+  }
+
+  async function apiOpenLibraryEditions(livro, ctx) {
+    const editionKey = ctx.openLibEditionKey;
+    if (!editionKey) return null;
+
+    const resp = await fetch(OPENLIBRARY_BASE + '/books/' + editionKey + '.json');
+    if (!resp.ok) return null;
+
+    const data = await resp.json();
+
+    if (data.covers && data.covers.length) {
+      const coverId = data.covers[0];
+      return OPENLIBRARY_COVER_BASE + '/id/' + coverId + '-M.jpg';
+    }
+
+    if (data.isbn_13 && data.isbn_13.length) {
+      ctx.isbn = data.isbn_13[0];
+    } else if (data.isbn_10 && data.isbn_10.length) {
+      ctx.isbn = data.isbn_10[0];
+    }
+
+    return null;
+  }
+
+  async function apiGoogleBooks(livro, ctx) {
+    const titulo = (livro.titulo || '').trim();
+    const autor = (livro.autor || '').trim();
+
+    if (!titulo) return null;
+
+    let query = 'intitle:"' + titulo + '"';
+    if (autor) query += ' inauthor:"' + autor + '"';
+
+    const params = new URLSearchParams();
+    params.set('q', query);
+    params.set('maxResults', '1');
+    params.set('langRestrict', 'pt');
+
+    const resp = await fetch(GOOGLE_BOOKS_BASE + '?' + params.toString());
+    if (!resp.ok) return null;
+
+    const data = await resp.json();
+    if (!data.items || !data.items.length) return null;
+
+    const info = data.items[0].volumeInfo || {};
+    const imageLinks = info.imageLinks || {};
+
+    if (info.industryIdentifiers && info.industryIdentifiers.length) {
+      const isbnObj =
+        info.industryIdentifiers.find(function (id) { return id.type === 'ISBN_13'; }) ||
+        info.industryIdentifiers[0];
+      if (isbnObj && isbnObj.identifier) {
+        ctx.isbn = isbnObj.identifier;
+      }
+    }
+
+    const capa =
+      imageLinks.extraLarge ||
+      imageLinks.large ||
+      imageLinks.medium ||
+      imageLinks.small ||
+      imageLinks.thumbnail ||
+      imageLinks.smallThumbnail;
+
+    return capa || null;
+  }
+
+  async function apiGoodreads(livro, ctx) {
+    return null;
+  }
+
+  async function apiBookCover(livro, ctx) {
+    const isbn = ctx.isbn || livro.isbn;
+    if (!isbn) return null;
+
+    return OPENLIBRARY_COVER_BASE +
+      '/isbn/' + encodeURIComponent(isbn) + '-M.jpg';
+  }
+
+  async function resolverCapaComFallbacks(livro) {
+    const ctx = {};
+    const steps = [
+      apiOpenLibrarySearch,
+      apiOpenLibraryWorks,
+      apiOpenLibraryEditions,
+      apiGoogleBooks,
+      apiGoodreads,
+      apiBookCover
+    ];
+
+    for (const fn of steps) {
+      try {
+        const url = await fn(livro, ctx);
+        if (url) return url;
+      } catch (err) {
+        console.error('Erro em', fn.name, 'para', livro.titulo, err);
+      }
+    }
+
+    return null;
+  }
+
+  // ========================
+  // Helpers para título específico
+  // ========================
+  function normalizarTitulo(titulo) {
+    if (!titulo) return '';
+    return titulo
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function isHarryPotterPedraFilosofal(titulo) {
+    const tNorm = normalizarTitulo(titulo);
+    return tNorm === 'harry potter e a pedra filosofal';
+  }
+
+  // ========================
+  // Carregar capa com skeleton + fallback
+  // ========================
+  function carregarCapaParaLivro(livro, imgElement, skeletonElement, fallbackElement) {
+    if (!imgElement || !skeletonElement || !fallbackElement) return;
+
+    const titulo = livro.titulo || '';
+    const key = getCoverCacheKey(livro);
+
+    // Regra especial: HP Pedra Filosofal sempre sem capa (usa fallback)
+    if (isHarryPotterPedraFilosofal(titulo)) {
+      livro.capa = null;
+      livro.semCapa = true;
+      skeletonElement.classList.add('d-none');
+      imgElement.classList.add('d-none');
+      fallbackElement.classList.remove('d-none');
+      setCoverCache(key, null);
+      return;
+    }
+
+    if (livro.semCapa) {
+      skeletonElement.classList.add('d-none');
+      imgElement.classList.add('d-none');
+      fallbackElement.classList.remove('d-none');
+      return;
+    }
+
+    skeletonElement.classList.remove('d-none');
+    imgElement.classList.add('d-none');
+    fallbackElement.classList.add('d-none');
+
+    const cached = getCoverCache(key);
+    if (cached !== undefined) {
+      skeletonElement.classList.add('d-none');
+
+      if (cached) {
+        livro.capa = cached;
+        livro.semCapa = false;
+        imgElement.src = cached;
+        imgElement.classList.remove('d-none');
+        fallbackElement.classList.add('d-none');
+      } else {
+        livro.capa = null;
+        livro.semCapa = true;
+        imgElement.classList.add('d-none');
+        fallbackElement.classList.remove('d-none');
+      }
+      return;
+    }
+
+    imgElement.onload = function () {
+      skeletonElement.classList.add('d-none');
+      imgElement.classList.remove('d-none');
+      fallbackElement.classList.add('d-none');
+    };
+
+    imgElement.onerror = function () {
+      skeletonElement.classList.add('d-none');
+      imgElement.classList.add('d-none');
+      fallbackElement.classList.remove('d-none');
+      livro.capa = null;
+      livro.semCapa = true;
+      setCoverCache(key, null);
+    };
+
+    resolverCapaComFallbacks(livro)
+      .then(function (url) {
+        if (url) {
+          livro.capa = url;
+          livro.semCapa = false;
+          setCoverCache(key, url);
+          imgElement.src = url;
+        } else {
+          skeletonElement.classList.add('d-none');
+          imgElement.classList.add('d-none');
+          fallbackElement.classList.remove('d-none');
+          livro.capa = null;
+          livro.semCapa = true;
+          setCoverCache(key, null);
+        }
+      })
+      .catch(function (err) {
+        console.error('Falha geral ao resolver capa de', livro.titulo, err);
+        skeletonElement.classList.add('d-none');
+        imgElement.classList.add('d-none');
+        fallbackElement.classList.remove('d-none');
+        livro.capa = null;
+        livro.semCapa = true;
+        setCoverCache(key, null);
+      });
+  }
+
+  // ========================
+  // MODAL
+  // ========================
+  function abrirModalLivro(livro) {
+    const modalEl = document.getElementById('livroModal');
+    if (!modalEl) return;
+
+    const tituloEl = document.getElementById('modalTitulo');
+    const autorEl = document.getElementById('modalAutor');
+    const generoEl = document.getElementById('modalGenero');
+    const sinopseEl = document.getElementById('modalSinopse');
+
+    const capaImg = document.getElementById('modalCapa');
+    const capaFallback = document.getElementById('modalCoverFallback');
+
+    tituloEl.textContent = livro.titulo || '';
+    autorEl.textContent = livro.autor || '';
+    sinopseEl.textContent = livro.descricao || '';
+
+    const temCapaValida = livro.capa && !livro.semCapa;
+
+    if (temCapaValida) {
+      if (capaImg) {
+        capaImg.src = livro.capa;
+        capaImg.alt = 'Capa de ' + (livro.titulo || '');
+        capaImg.classList.remove('d-none');
+      }
+      if (capaFallback) {
+        capaFallback.classList.add('d-none');
+      }
+    } else {
+      if (capaImg) {
+        capaImg.src = '';
+        capaImg.classList.add('d-none');
+      }
+      if (capaFallback) {
+        capaFallback.classList.remove('d-none');
+      }
+    }
+
+    generoEl.innerHTML = '';
+    const generos = (livro.genero || '')
+      .split(',')
+      .map(function (g) { return g.trim(); });
+
+    generos.forEach(function (g) {
+      if (!g) return;
+      const span = document.createElement('span');
+      span.textContent = g;
+      generoEl.appendChild(span);
+    });
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+  }
+
+  // ========================
+  // CARD DE LIVRO
+  // ========================
+  function criarCardLivro(livro) {
+    const card = document.createElement('div');
+    card.className = 'card book-card position-relative';
+    card.dataset.autor = livro.autor || 'Autor desconhecido';
+    card.dataset.genero = livro.genero || 'Gênero';
+
+    const btnLike = document.createElement('button');
+    btnLike.className = 'btn btn-outline-danger btn-like position-absolute top-0 start-0 m-2';
+    btnLike.textContent = '♡';
+
+    btnLike.addEventListener('click', function (event) {
+      event.preventDefault();
+      alert(LOGIN_ALERT_MSG);
+      window.location.href = 'login.html';
+    });
+
+    const coverWrapperOuter = document.createElement('div');
+    coverWrapperOuter.className = 'book-cover-wrapper';
+
+    const skeleton = document.createElement('div');
+    skeleton.className = 'book-cover-skeleton';
+
+    const fallback = document.createElement('div');
+    fallback.className = 'book-cover-fallback d-none';
+    fallback.innerHTML = '<i class="bi bi-journal-bookmark"></i>';
+
+    const img = document.createElement('img');
+    img.className = 'book-cover-img d-none';
+    img.alt = 'Capa de ' + (livro.titulo || '');
+    img.src = livro.capa || '';
+
+    coverWrapperOuter.appendChild(skeleton);
+    coverWrapperOuter.appendChild(img);
+    coverWrapperOuter.appendChild(fallback);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const h5 = document.createElement('h5');
+    h5.textContent = livro.titulo;
+
+    const p = document.createElement('p');
+    p.textContent = livro.descricao;
+
+    const botoesWrapper = document.createElement('div');
+    botoesWrapper.className = 'book-actions';
+
+    const btnVer = document.createElement('a');
+    btnVer.className = 'btn btn-primary ver-btn';
+    btnVer.href = '#';
+    btnVer.textContent = 'Ver';
+
+    btnVer.addEventListener('click', function (event) {
+      event.preventDefault();
+      abrirModalLivro(livro);
+    });
+
+    botoesWrapper.appendChild(btnVer);
+    body.appendChild(h5);
+    body.appendChild(p);
+    body.appendChild(botoesWrapper);
+
+    card.appendChild(btnLike);
+    card.appendChild(coverWrapperOuter);
+    card.appendChild(body);
+
+    carregarCapaParaLivro(livro, img, skeleton, fallback);
+
+    return card;
+  }
+
+  // ========================
+  // ORDENAR BASE
+  // ========================
+  function ordenarBase(base) {
+    base.sort(function (a, b) {
+      const ta = (a.titulo || '');
+      const tb = (b.titulo || '');
+      const aa = (a.autor || '');
+      const ab = (b.autor || '');
+
+      switch (sortMode) {
+        case 'tituloDesc':
+          return tb.localeCompare(ta);
+        case 'autorAsc':
+          return aa.localeCompare(ab);
+        case 'autorDesc':
+          return ab.localeCompare(aa);
+        case 'tituloAsc':
+        default:
+          return ta.localeCompare(tb);
+      }
+    });
+
+    const label = document.getElementById('labelOrdenacao');
+    if (label) {
+      let texto = 'Ordenado por título (A-Z)';
+      if (sortMode === 'tituloDesc') texto = 'Ordenado por título (Z-A)';
+      if (sortMode === 'autorAsc') texto = 'Ordenado por autor (A-Z)';
+      if (sortMode === 'autorDesc') texto = 'Ordenado por autor (Z-A)';
+      label.textContent = texto;
+    }
+  }
+
+  // ========================
+  // FILTROS / EXPLORAR
+  // ========================
+  function aplicarFiltroExplorar() {
+    const grid = document.getElementById('gridExplorar');
+    const msgSemResultados = document.getElementById('msgSemResultados');
+    const textoContexto = document.getElementById('textoContexto');
+    const badgeFiltro = document.getElementById('badgeFiltroPrincipal');
+
+    if (!grid) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const termo = (params.get('q') || '').trim();
+    const filtroMaisLidos = params.get('f') === 'mais-lidos';
+
+    let base = filtroMaisLidos ? LIVROS_POPULARES.slice() : TODOS_LIVROS_UI.slice();
+
+    if (termo) {
+      const q = termo.toLowerCase();
+      base = base.filter(function (livro) {
+        const t = (livro.titulo || '').toLowerCase();
+        const a = (livro.autor || '').toLowerCase();
+        const g = (livro.genero || '').toLowerCase();
+        return t.includes(q) || a.includes(q) || g.includes(q);
+      });
+    }
+
+    ordenarBase(base);
+
+    grid.innerHTML = '';
+
+    if (!base.length) {
+      msgSemResultados.classList.remove('d-none');
+    } else {
+      msgSemResultados.classList.add('d-none');
+
+      base.forEach(function (livro) {
+        const card = criarCardLivro(livro);
+        grid.appendChild(card);
+      });
+    }
+
+    // texto do contexto / badge
+    if (filtroMaisLidos && termo) {
+      textoContexto.textContent = 'Mostrando livros mais lidos que combinam com "' + termo + '".';
+      if (badgeFiltro) badgeFiltro.textContent = 'Mais lidos + busca';
+    } else if (filtroMaisLidos) {
+      textoContexto.textContent = 'Veja o que outros leitores estão lendo agora na NeoBook.';
+      if (badgeFiltro) badgeFiltro.textContent = 'Mais lidos';
+    } else if (termo) {
+      textoContexto.textContent = 'Resultados da busca para "' + termo + '".';
+      if (badgeFiltro) badgeFiltro.textContent = 'Busca';
+    } else {
+      textoContexto.textContent = 'Navegue por todo o catálogo disponível na NeoBook.';
+      if (badgeFiltro) badgeFiltro.textContent = 'Todos os livros';
+    }
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput && termo) {
+      searchInput.value = termo;
+    }
+  }
+
+  // ========================
+  // BUSCA + SUGESTÕES (NAVBAR)
+  // ========================
+  const searchForm = document.getElementById('searchForm');
+  const searchInput = document.getElementById('searchInput');
+  const suggestionsBox = document.getElementById('searchSuggestions');
+
+  function fecharSugestoes() {
+    if (!suggestionsBox) return;
+    suggestionsBox.classList.add('d-none');
+    suggestionsBox.innerHTML = '';
+  }
+
+  function mostrarSugestoes(termo) {
+    if (!suggestionsBox) return;
+
+    const q = (termo || '').toLowerCase().trim();
+    if (!q || q.length < 2 || !LIVROS_POPULARES.length) {
+      fecharSugestoes();
+      return;
+    }
+
+    const base = TODOS_LIVROS_UI.length ? TODOS_LIVROS_UI : LIVROS_POPULARES;
+
+    const filtrados = base.filter(function (livro) {
+      const t = (livro.titulo || '').toLowerCase();
+      const a = (livro.autor || '').toLowerCase();
+      const g = (livro.genero || '').toLowerCase();
+      return t.includes(q) || a.includes(q) || g.includes(q);
+    }).slice(0, 5);
+
+    if (!filtrados.length) {
+      fecharSugestoes();
+      return;
+    }
+
+    suggestionsBox.innerHTML = '';
+
+    filtrados.forEach(function (livro) {
+      const item = document.createElement('div');
+      item.className = 'search-suggestion-item';
+
+      const inner = document.createElement('div');
+      inner.className = 'search-suggestion-item-inner';
+
+      const coverWrapper = document.createElement('div');
+      coverWrapper.className = 'search-suggestion-cover-wrapper';
+
+      const sk = document.createElement('div');
+      sk.className = 'search-thumb-skeleton';
+
+      const fb = document.createElement('div');
+      fb.className = 'search-thumb-fallback d-none';
+      fb.innerHTML = '<i class="bi bi-journal-bookmark"></i>';
+
+      const img = document.createElement('img');
+      img.className = 'search-suggestion-cover d-none';
+      img.alt = 'Capa de ' + (livro.titulo || 'Livro');
+      img.src = livro.capa || '';
+
+      coverWrapper.appendChild(sk);
+      coverWrapper.appendChild(img);
+      coverWrapper.appendChild(fb);
+
+      const content = document.createElement('div');
+      content.className = 'search-suggestion-content';
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'search-suggestion-title';
+      titleDiv.textContent = livro.titulo || 'Título desconhecido';
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'search-suggestion-meta';
+      metaDiv.textContent =
+        (livro.autor || 'Autor desconhecido') +
+        ' • ' +
+        (livro.genero || '');
+
+      content.appendChild(titleDiv);
+      content.appendChild(metaDiv);
+
+      inner.appendChild(coverWrapper);
+      inner.appendChild(content);
+      item.appendChild(inner);
+
+      item.addEventListener('click', function () {
+        if (searchInput) {
+          searchInput.value = livro.titulo;
+        }
+        fecharSugestoes();
+        window.location.href = 'explorar-sem-login.html?q=' + encodeURIComponent(livro.titulo);
+      });
+
+      suggestionsBox.appendChild(item);
+
+      carregarCapaParaLivro(livro, img, sk, fb);
+    });
+
+    suggestionsBox.classList.remove('d-none');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      mostrarSugestoes(searchInput.value);
+    });
+
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        fecharSugestoes();
+      }
+    });
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const termo = (searchInput && searchInput.value || '').trim();
+
+      if (!termo) {
+        fecharSugestoes();
+        return;
+      }
+
+      fecharSugestoes();
+      window.location.href = 'explorar-sem-login.html?q=' + encodeURIComponent(termo);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    const dentroForm = searchForm && searchForm.contains(event.target);
+    const dentroSugestoes = suggestionsBox && suggestionsBox.contains(event.target);
+
+    if (!dentroForm && !dentroSugestoes) {
+      fecharSugestoes();
+    }
+  });
+
+  // ========================
+  // SELECT DE ORDEM
+  // ========================
+  const selectOrdenacao = document.getElementById('selectOrdenacao');
+  if (selectOrdenacao) {
+    selectOrdenacao.addEventListener('change', function () {
+      sortMode = selectOrdenacao.value || 'tituloAsc';
+      aplicarFiltroExplorar();
+    });
+  }
+
+  // ========================
+  // INIT
+  // ========================
+  (function init() {
+    carregarLivrosDaBase();
+    aplicarFiltroExplorar();
+  })();
+</script>
+
+</body>
+</html>

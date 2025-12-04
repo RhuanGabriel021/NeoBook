@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>NeoBook - Sua atividade recente</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap / Ícones / Fonte -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #fffdf5, #fff3c4);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #2b2b2b;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #ffe57f, #ffd24d);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      color: #2b2b2b;
+    }
+
+    .navbar-brand span {
+      font-size: 1.1rem;
+    }
+
+    .navbar-nav .nav-link {
+      font-weight: 500;
+      position: relative;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      color: #333333;
+    }
+
+    .navbar-nav .nav-link:hover {
+      opacity: 0.9;
+      color: #111111;
+    }
+
+    .navbar-nav .nav-link.active {
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .navbar-nav .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+    }
+
+    /* BOTÃO PRIMÁRIO PADRÃO */
+    .btn-primary {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: linear-gradient(135deg, #f6d365, #f79f47);
+      border: none;
+      color: #fff;
+    }
+
+    /* BUSCA NA NAVBAR */
+    .search-wrapper {
+      max-width: 230px;
+      position: relative;
+    }
+
+    .search-input {
+      border-radius: 999px;
+      padding-inline: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .search-btn {
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding-inline: 0.8rem;
+    }
+
+    .search-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: #fffdf5;
+      border-radius: 0.75rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.08);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 1050;
+      font-size: 0.9rem;
+    }
+
+    .search-suggestion-item {
+      padding: 0.45rem 0.65rem;
+      cursor: pointer;
+    }
+
+    .search-suggestion-item:hover {
+      background: rgba(242, 201, 76, 0.15);
+    }
+
+    .search-suggestion-item-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+
+    .search-suggestion-cover-wrapper {
+      width: 32px;
+      height: 48px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff5cc;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .search-suggestion-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .search-suggestion-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-suggestion-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .search-suggestion-meta {
+      font-size: 0.8rem;
+      color: #666;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .search-thumb-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        #ffe57f 0%,
+        #fff3c4 30%,
+        #ffe57f 60%,
+        #ffd24d 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
+
+    .search-thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffe57f, #ffd24d);
+      color: #5a4200;
+      font-size: 1.3rem;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(0,0,0,0.08);
+    }
+
+    /* MENU USER (dropdown com avatar) */
+    .user-menu-btn {
+      border-radius: 999px;
+      padding: 0.2rem 0.85rem 0.2rem 0.25rem;
+      background: #fffdf5;
+      border: 1px solid rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+      color: #333333;
+    }
+
+    .user-menu-btn:hover {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .user-menu-dropdown {
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.06);
+      padding: 0.4rem 0;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.16);
+      background: #fffdf5;
+      min-width: 230px;
+    }
+
+    .user-menu-header {
+      background: #fffdf5;
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      margin-top: -0.4rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .user-menu-header span {
+      font-weight: 600;
+      color: #5a4200;
+      font-size: 0.95rem;
+    }
+
+    .user-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+      color: #503a00;
+    }
+
+    .user-menu-item i {
+      font-size: 1rem;
+    }
+
+    .user-menu-item:hover {
+      background: rgba(242, 201, 76, 0.16);
+      color: #3d2b00;
+    }
+
+    .user-menu-dropdown .dropdown-divider {
+      margin: 0.4rem 0;
+    }
+
+    .user-menu-logout {
+      color: #d62828;
+    }
+
+    .user-menu-logout:hover {
+      background: rgba(214, 40, 40, 0.06);
+      color: #b51f1f;
+    }
+
+    .user-menu-btn::after {
+      display: none;
+    }
+
+    .user-avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      overflow: hidden;
+    }
+
+    .user-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @media (max-width: 576px) {
+      .user-menu-btn span#userNameShort {
+        display: none;
+      }
+    }
+
+    /* HEADER ATIVIDADE */
+    .atividade-header {
+      background: linear-gradient(135deg, #fff7d1, #ffe9a3);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      background: #fffdf5;
+      border: 1px solid rgba(0,0,0,0.08);
+      font-size: 0.8rem;
+      margin-right: 0.4rem;
+    }
+
+    .stat-pill i {
+      font-size: 0.9rem;
+    }
+
+    /* FILTROS */
+    .filter-btn {
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .atividade-lista {
+      border-radius: 16px;
+      background: #fffdf5;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .atividade-item {
+      border: 0;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      padding: 0.75rem 1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      background: transparent;
+    }
+
+    .atividade-item:last-child {
+      border-bottom: 0;
+    }
+
+    .atividade-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .atividade-icon-like {
+      background: rgba(230, 57, 70, 0.1);
+      color: #e63946;
+    }
+
+    .atividade-icon-view {
+      background: rgba(242, 201, 76, 0.12);
+      color: #b76300;
+    }
+
+    .atividade-cover {
+      width: 40px;
+      height: 60px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff5cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .atividade-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .atividade-cover-fallback {
+      font-size: 1.2rem;
+      color: #5a4200;
+    }
+
+    .atividade-body-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .atividade-titulo {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #222222;
+    }
+
+    .atividade-meta {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+
+    .atividade-tag-tipo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.75rem;
+      background: rgba(0,0,0,0.04);
+      color: #555;
+    }
+
+    .atividade-data {
+      font-size: 0.75rem;
+      color: #999;
+    }
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(90deg, #fff0b3, #ffe57f);
+      color: #5a4200;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      margin-bottom: 0;
+    }
+
+    footer .footer-links a {
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.65);
+      text-decoration: none;
+      margin: 0 4px;
+    }
+
+    footer .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* ========= AJUSTES MOBILE ========= */
+    @media (max-width: 767.98px) {
+      .navbar .container {
+        gap: 0.5rem;
+      }
+
+      .search-wrapper {
+        max-width: 100%;
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+
+      .search-input {
+        font-size: 0.85rem;
+      }
+
+      .atividade-header {
+        padding: 1.25rem 1.1rem;
+      }
+
+      .atividade-item {
+        padding: 0.7rem 0.8rem;
+      }
+
+      .atividade-titulo {
+        font-size: 0.9rem;
+      }
+
+      .atividade-meta {
+        font-size: 0.78rem;
+      }
+
+      .atividade-data {
+        font-size: 0.72rem;
+      }
+
+      footer .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.4rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .user-menu-dropdown {
+        min-width: 0;
+        width: 100vw;
+        right: 0;
+      }
+    }
+
+    /* ===========================
+       TEMA ESCURO (sem amarelo)
+       =========================== */
+    body.theme-dark {
+      background: radial-gradient(circle at top, #3b2f5c 0, #14121d 50%, #09080f 100%);
+      color: #f5f4ff;
+    }
+
+    /* força textos claros no dark */
+    body.theme-dark,
+    body.theme-dark p,
+    body.theme-dark span,
+    body.theme-dark li,
+    body.theme-dark h1,
+    body.theme-dark h2,
+    body.theme-dark h3,
+    body.theme-dark h4,
+    body.theme-dark h5,
+    body.theme-dark h6 {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar {
+      background: linear-gradient(90deg, #3b2f5c, #5b3fa8);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .navbar-brand,
+    body.theme-dark .navbar-nav .nav-link {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link:hover,
+    body.theme-dark .navbar-nav .nav-link.active {
+      color: #ffffff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link.active::after {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+    }
+
+    body.theme-dark .nav-divider {
+      background: rgba(255,255,255,0.15);
+    }
+
+    body.theme-dark .search-input {
+      background-color: #2a243e;
+      border-color: rgba(255,255,255,0.18);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-input::placeholder {
+      color: #a49cd8;
+    }
+
+    body.theme-dark .search-btn {
+      border-color: rgba(255,255,255,0.35);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-suggestions {
+      background: #1f1a30;
+      border-color: rgba(255,255,255,0.15);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.75);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-suggestion-item:hover {
+      background: rgba(93, 75, 155, 0.55);
+    }
+
+    body.theme-dark .search-suggestion-meta {
+      color: #b5b0e5;
+    }
+
+    body.theme-dark .search-suggestion-cover-wrapper {
+      background: #2b2446;
+    }
+
+    body.theme-dark .search-thumb-fallback {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .search-thumb-skeleton {
+      background: linear-gradient(
+        120deg,
+        #3b2f5c 0%,
+        #5d4b9b 50%,
+        #8c7ae6 100%
+      );
+      background-size: 200% 100%;
+    }
+
+    /* MENU USER DARK */
+    body.theme-dark .user-menu-btn {
+      background: #2a243e;
+      border-color: rgba(255,255,255,0.18);
+      color: #f5f4ff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+
+    body.theme-dark .user-menu-btn:hover {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    body.theme-dark .user-avatar-circle {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #f5f4ff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+    }
+
+    body.theme-dark .user-menu-dropdown {
+      background: #1f1a30;
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.8);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .user-menu-header {
+      background: #1f1a30;
+    }
+
+    body.theme-dark .user-menu-header span {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .user-menu-item {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .user-menu-item i {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .user-menu-item:hover {
+      background: rgba(93, 75, 155, 0.55);
+      color: #ffffff;
+    }
+
+    body.theme-dark .user-menu-logout {
+      color: #ff8080;
+    }
+
+    body.theme-dark .user-menu-logout i {
+      color: #ff8080;
+    }
+
+    body.theme-dark .user-menu-logout:hover {
+      background: rgba(255, 107, 107, 0.12);
+      color: #ffd2d2;
+    }
+
+    /* HEADER / STATS DARK */
+    body.theme-dark .atividade-header {
+      background: linear-gradient(135deg, #3f345f, #5d4b9b);
+      color: #f5f4ff;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+    }
+
+    body.theme-dark .atividade-header p,
+    body.theme-dark .atividade-header small,
+    body.theme-dark .stat-pill span {
+      color: #e2dcff !important;
+    }
+
+    body.theme-dark .stat-pill {
+      background: #2a243e;
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    /* FILTROS DARK */
+    body.theme-dark .filter-btn.active {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* ÍCONES DE ATIVIDADE DARK (SEM AMARELO) */
+    body.theme-dark .atividade-icon-like {
+      background: rgba(230, 57, 70, 0.18);
+      color: #ffb3c1;
+    }
+
+    body.theme-dark .atividade-icon-view {
+      background: rgba(80, 180, 255, 0.18);
+      color: #4dabf7;
+    }
+
+    /* LISTA / ITENS DARK */
+    body.theme-dark .atividade-lista {
+      background: #1d1a2a;
+      border-color: rgba(255,255,255,0.06);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.8);
+    }
+
+    body.theme-dark .atividade-item {
+      border-bottom-color: rgba(255,255,255,0.06);
+    }
+
+    body.theme-dark .atividade-titulo {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .atividade-meta {
+      color: #d4cff8;
+    }
+
+    body.theme-dark .atividade-tag-tipo {
+      background: rgba(255,255,255,0.08);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .atividade-data {
+      color: #b5b0e5;
+    }
+
+    body.theme-dark .atividade-cover {
+      background: #2b2446;
+    }
+
+    body.theme-dark .atividade-cover-fallback {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark #msgSemAtividade {
+      color: #d4cff8;
+    }
+
+    body.theme-dark #labelResumoFiltro {
+      color: #d4cff8 !important;
+    }
+
+    /* FOOTER DARK */
+    body.theme-dark footer {
+      background: linear-gradient(90deg, #1a1725, #262137);
+      color: #dcd6ff;
+      border-top-color: rgba(255,255,255,0.08);
+    }
+
+    body.theme-dark footer p {
+      color: #dcd6ff;
+    }
+
+    body.theme-dark footer .footer-links a {
+      color: #e2dcff;
+    }
+
+    body.theme-dark footer .footer-links a:hover {
+      color: #ffffff;
+    }
+    /* Campo de busca no modo escuro */
+body.theme-dark .search-input {
+  background: #1f1a30;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4f4f4;
+}
+
+body.theme-dark .search-input::placeholder {
+  color: #aaa3d1;
+}
+
+/* Botão com lupa BRANCO no modo escuro */
+body.theme-dark .search-btn {
+  background: #f4f4f4;
+  border-color: #f4f4f4;
+  color: #2b2145;          /* cor da lupa */
+}
+
+body.theme-dark .search-btn i {
+  color: inherit;
+}
+
+body.theme-dark .search-btn:hover,
+body.theme-dark .search-btn:focus {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #1a132b;
+}
+
+  </style>
+</head>
+
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand me-0 me-md-2" href="PaginaInicialComLogin.html">
+      <i class="bi bi-journal-richtext fs-3"></i>
+      <span>NeoBook</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-md-4 me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="PaginaInicialComLogin.html">Início</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="explorar.html">Explorar</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="minha-biblioteca.html" id="linkMinhaBiblioteca">
+            Minha Biblioteca
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="atividade-recente.html">
+            Atividade
+          </a>
+        </li>
+      </ul>
+
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3">
+        <!-- BUSCA -->
+        <form
+          id="searchForm"
+          class="d-flex align-items-center search-wrapper ms-md-0 ms-lg-2"
+          autocomplete="off"
+        >
+          <input
+            id="searchInput"
+            class="form-control me-2 search-input"
+            type="search"
+            placeholder="Buscar livros..."
+          >
+          <button class="btn btn-outline-dark search-btn" type="submit">
+            <i class="bi bi-search"></i>
+          </button>
+
+          <div id="searchSuggestions" class="search-suggestions d-none"></div>
+        </form>
+
+        <div class="nav-divider d-none d-md-block"></div>
+
+        <!-- MENU "MINHA CONTA" COM AVATAR -->
+        <div class="dropdown">
+          <button
+            class="user-menu-btn dropdown-toggle"
+            type="button"
+            id="userMenuButton"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <div class="user-avatar-circle" id="userAvatarCircle"></div>
+            <span id="userNameShort">Rhuan</span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end user-menu-dropdown" aria-labelledby="userMenuButton">
+            <li class="user-menu-header px-3 py-2 border-bottom">
+              <span id="userGreeting">Olá, Rhuan</span>
+            </li>
+            <li>
+              <a class="dropdown-item user-menu-item" href="minha-biblioteca.html">
+                <i class="bi bi-journal-bookmark me-2"></i> Minha biblioteca
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item user-menu-item" href="atividade-recente.html">
+                <i class="bi bi-clock-history me-2"></i> Sua atividade recente
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item user-menu-item" href="conta.html">
+                <i class="bi bi-person me-2"></i> Minha conta
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item user-menu-item" href="configuracoes.html">
+                <i class="bi bi-gear me-2"></i> Configurações
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item user-menu-item user-menu-logout" href="index.html">
+                <i class="bi bi-box-arrow-right me-2"></i> Sair
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- CONTEÚDO -->
+<main>
+  <div class="container py-4 py-md-5">
+
+    <!-- HEADER -->
+    <section class="atividade-header mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Sua atividade recente</h2>
+          <p class="mb-2 text-muted">
+            Veja os livros que você curtiu ou visualizou recentemente na NeoBook.
+          </p>
+
+          <div>
+            <span class="stat-pill" id="statTotal">
+              <i class="bi bi-clock-history"></i>
+              <span>0 ações</span>
+            </span>
+            <span class="stat-pill" id="statCurtidas">
+              <i class="bi bi-heart-fill"></i>
+              <span>0 curtidas</span>
+            </span>
+            <span class="stat-pill" id="statViews">
+              <i class="bi bi-eye-fill"></i>
+              <span>0 visualizações</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="text-md-end">
+          <small class="text-muted d-block mb-1">Filtrar período</small>
+          <select id="selectPeriodo" class="form-select form-select-sm w-auto ms-md-auto">
+            <option value="all">Todo o histórico</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="30">Últimos 30 dias</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTROS + LISTA -->
+    <section>
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm filter-btn active" data-filter="todos">
+            Tudo
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm filter-btn" data-filter="curtida">
+            Curtidas
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm filter-btn" data-filter="visualizacao">
+            Visualizações
+          </button>
+        </div>
+
+        <small class="text-muted" id="labelResumoFiltro">
+          Exibindo todas as ações
+        </small>
+      </div>
+
+      <div id="listaWrapper" class="atividade-lista d-none">
+        <div id="listaAtividade" class="list-group list-group-flush">
+          <!-- itens inseridos via JS -->
+        </div>
+      </div>
+
+      <p id="msgSemAtividade" class="text-muted mt-3 d-none">
+        Você ainda não tem atividade registrada por aqui.  
+        Comece explorando livros e curtindo suas leituras em <a href="explorar.html">Explorar</a>.
+      </p>
+    </section>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="py-3">
+  <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+    <p class="mb-2 mb-md-0">© 2025 NeoBook — Todos os direitos reservados.</p>
+    <div class="footer-links">
+      <a href="termos-login.html">Termos de uso</a>•
+      <a href="privacidade-login.html">Privacidade</a>•
+      <a href="contato-login.html">Contato</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- livrosBase (apenas se quiser usar na busca da navbar) -->
+<script src="livrosBase.js"></script>
+
+<script>
+  // ========================
+  // CONFIG USER (mock igual ao explorar)
+  // ========================
+  const user = {
+    id: 1,
+    nome: 'Rhuan NeoBook',
+    avatarUrl: null
+  };
+
+  const STORAGE_THEME_KEY     = 'neobook_theme';
+  const STORAGE_SETTINGS_KEY  = 'neobook_user_settings';
+  const STORAGE_ACTIVITY_KEY  = 'neobook_user_activity';
+
+  // ========================
+  // TEMA GLOBAL (igual padrão da página de configurações)
+  // ========================
+  function aplicarTemaNoBody(theme) {
+    const body = document.body;
+    if (theme === 'dark') {
+      body.classList.add('theme-dark');
+    } else {
+      body.classList.remove('theme-dark');
+    }
+  }
+
+  function aplicarTemaGlobalNeoBook() {
+    let theme = 'light';
+
+    try {
+      // 1) tenta chave dedicada
+      const salvo = localStorage.getItem(STORAGE_THEME_KEY);
+      if (salvo === 'dark' || salvo === 'light') {
+        theme = salvo;
+      } else {
+        // 2) fallback: tenta ler do objeto de configurações geral
+        const rawSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (rawSettings) {
+          const obj = JSON.parse(rawSettings);
+          if (obj && (obj.theme === 'dark' || obj.theme === 'light')) {
+            theme = obj.theme;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao ler tema global:', e);
+    }
+
+    aplicarTemaNoBody(theme);
+  }
+
+  // Aplica o tema assim que o script carrega
+  aplicarTemaGlobalNeoBook();
+
+  let userActivity = [];
+  let filtroTipoAtual = 'todos'; // todos | curtida | visualizacao
+  let filtroPeriodoAtual = 'all'; // all | 7 | 30
+
+  // ========================
+  // USER AVATAR / NOME
+  // ========================
+  document.addEventListener('DOMContentLoaded', function () {
+    const avatarEl = document.getElementById('userAvatarCircle');
+    const userNameShortEl = document.getElementById('userNameShort');
+    const userGreetingEl = document.getElementById('userGreeting');
+
+    if (user && user.nome) {
+      const nome = user.nome.trim();
+      const primeiroNome = nome.split(' ')[0];
+      const inicial = nome.charAt(0).toUpperCase();
+
+      if (userNameShortEl) {
+        userNameShortEl.textContent = primeiroNome;
+      }
+      if (avatarEl && !avatarEl.querySelector('img')) {
+        avatarEl.textContent = inicial;
+      }
+      if (userGreetingEl) {
+        userGreetingEl.textContent = 'Olá, ' + primeiroNome;
+      }
+    }
+  });
+
+  // ========================
+  // CARREGAR ATIVIDADE DO LOCALSTORAGE
+  // ========================
+  function carregarAtividade() {
+    try {
+      const raw = localStorage.getItem(STORAGE_ACTIVITY_KEY);
+      if (!raw) {
+        userActivity = [];
+        return;
+      }
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data)) {
+        userActivity = [];
+        return;
+      }
+      // ordena do mais recente para o mais antigo
+      data.sort(function (a, b) {
+        return (b.timestamp || 0) - (a.timestamp || 0);
+      });
+      userActivity = data;
+    } catch (e) {
+      console.error('Erro ao ler atividade do localStorage', e);
+      userActivity = [];
+    }
+  }
+
+  // ========================
+  // FORMATAR DATA / TEMPO RELATIVO
+  // ========================
+  function formatarDataRelativa(timestamp) {
+    if (!timestamp) return '';
+
+    const agora = Date.now();
+    const diffMs = agora - timestamp;
+    const diffMin = Math.floor(diffMs / (1000 * 60));
+    const diffHoras = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMin < 1) {
+      return 'agora mesmo';
+    }
+    if (diffMin < 60) {
+      return 'há ' + diffMin + ' minuto' + (diffMin > 1 ? 's' : '');
+    }
+    if (diffHoras < 24) {
+      return 'há ' + diffHoras + ' hora' + (diffHoras > 1 ? 's' : '');
+    }
+    if (diffDias < 30) {
+      return 'há ' + diffDias + ' dia' + (diffDias > 1 ? 's' : '');
+    }
+
+    // se passou de 30 dias, mostra data dd/mm/aaaa
+    const data = new Date(timestamp);
+    const dia = String(data.getDate()).padStart(2, '0');
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const ano = data.getFullYear();
+    return dia + '/' + mes + '/' + ano;
+  }
+
+  // ========================
+  // ATUALIZAR CONTADORES DO HEADER
+  // ========================
+  function atualizarEstatisticas() {
+    const total = userActivity.length;
+    const curtidas = userActivity.filter(function (a) {
+      return a.tipo === 'curtida';
+    }).length;
+    const views = userActivity.filter(function (a) {
+      return a.tipo === 'visualizacao';
+    }).length;
+
+    const statTotal = document.getElementById('statTotal');
+    const statCurtidas = document.getElementById('statCurtidas');
+    const statViews = document.getElementById('statViews');
+
+    if (statTotal) {
+      statTotal.querySelector('span').textContent = total + ' ação' + (total !== 1 ? 'es' : '');
+    }
+    if (statCurtidas) {
+      statCurtidas.querySelector('span').textContent = curtidas + ' curtida' + (curtidas !== 1 ? 's' : '');
+    }
+    if (statViews) {
+      statViews.querySelector('span').textContent = views + ' visualização' + (views !== 1 ? 'es' : '');
+    }
+  }
+
+  // ========================
+  // APLICAR FILTROS NA LISTA
+  // ========================
+  function aplicarFiltros() {
+    const lista = document.getElementById('listaAtividade');
+    const listaWrapper = document.getElementById('listaWrapper');
+    const msgSem = document.getElementById('msgSemAtividade');
+    const labelResumo = document.getElementById('labelResumoFiltro');
+
+    if (!lista || !listaWrapper || !msgSem) return;
+
+    if (!userActivity.length) {
+      lista.innerHTML = '';
+      listaWrapper.classList.add('d-none');
+      msgSem.classList.remove('d-none');
+      if (labelResumo) {
+        labelResumo.textContent = 'Nenhuma atividade encontrada';
+      }
+      return;
+    }
+
+    let filtrados = userActivity.slice();
+
+    // filtro por tipo
+    if (filtroTipoAtual === 'curtida') {
+      filtrados = filtrados.filter(function (a) { return a.tipo === 'curtida'; });
+    } else if (filtroTipoAtual === 'visualizacao') {
+      filtrados = filtrados.filter(function (a) { return a.tipo === 'visualizacao'; });
+    }
+
+    // filtro por período
+    if (filtroPeriodoAtual !== 'all') {
+      var dias = parseInt(filtroPeriodoAtual, 10);
+      if (!isNaN(dias) && dias > 0) {
+        var agora = Date.now();
+        var limiteMs = dias * 24 * 60 * 60 * 1000;
+        filtrados = filtrados.filter(function (a) {
+          if (!a.timestamp) return false;
+          return (agora - a.timestamp) <= limiteMs;
+        });
+      }
+    }
+
+    lista.innerHTML = '';
+
+    if (!filtrados.length) {
+      listaWrapper.classList.add('d-none');
+      msgSem.classList.remove('d-none');
+      if (labelResumo) {
+        labelResumo.textContent = 'Nenhum registro com os filtros selecionados';
+      }
+      return;
+    }
+
+    listaWrapper.classList.remove('d-none');
+    msgSem.classList.add('d-none');
+
+    filtrados.forEach(function (item) {
+      var tipo = item.tipo || 'acao';
+      var titulo = item.titulo || 'Título desconhecido';
+      var autor = item.autor || 'Autor desconhecido';
+      var genero = item.genero || '';
+      var capa = item.capa || null;
+
+      var li = document.createElement('div');
+      li.className = 'list-group-item atividade-item';
+
+      // Ícone do tipo
+      var iconDiv = document.createElement('div');
+      iconDiv.className = 'atividade-icon ' +
+        (tipo === 'curtida' ? 'atividade-icon-like' : 'atividade-icon-view');
+      iconDiv.innerHTML = tipo === 'curtida'
+        ? '<i class="bi bi-heart-fill"></i>'
+        : '<i class="bi bi-eye-fill"></i>';
+
+      // Capa (se tiver)
+      var coverDiv = document.createElement('div');
+      coverDiv.className = 'atividade-cover';
+      if (capa) {
+        var img = document.createElement('img');
+        img.src = capa;
+        img.alt = 'Capa de ' + titulo;
+        coverDiv.appendChild(img);
+      } else {
+        var fallback = document.createElement('div');
+        fallback.className = 'atividade-cover-fallback';
+        fallback.innerHTML = '<i class="bi bi-journal-bookmark"></i>';
+        coverDiv.appendChild(fallback);
+      }
+
+      // Corpo principal
+      var bodyDiv = document.createElement('div');
+      bodyDiv.className = 'atividade-body-main flex-grow-1';
+
+      var tituloEl = document.createElement('div');
+      tituloEl.className = 'atividade-titulo';
+      tituloEl.textContent = titulo;
+
+      var metaEl = document.createElement('div');
+      metaEl.className = 'atividade-meta';
+      metaEl.textContent = autor + (genero ? ' • ' + genero : '');
+
+      var linhaInfo = document.createElement('div');
+      linhaInfo.className = 'd-flex flex-wrap align-items-center justify-content-between gap-2';
+
+      var tagTipo = document.createElement('span');
+      tagTipo.className = 'atividade-tag-tipo';
+      if (tipo === 'curtida') {
+        tagTipo.innerHTML = '<i class="bi bi-heart"></i> Curtida';
+      } else if (tipo === 'visualizacao') {
+        tagTipo.innerHTML = '<i class="bi bi-eye"></i> Visualização';
+      } else {
+        tagTipo.textContent = 'Ação';
+      }
+
+      var dataEl = document.createElement('span');
+      dataEl.className = 'atividade-data';
+      dataEl.textContent = formatarDataRelativa(item.timestamp);
+
+      linhaInfo.appendChild(tagTipo);
+      linhaInfo.appendChild(dataEl);
+
+      bodyDiv.appendChild(tituloEl);
+      bodyDiv.appendChild(metaEl);
+      bodyDiv.appendChild(linhaInfo);
+
+      li.appendChild(iconDiv);
+      li.appendChild(coverDiv);
+      li.appendChild(bodyDiv);
+
+      lista.appendChild(li);
+    });
+
+    // label de resumo
+    if (labelResumo) {
+      var textoTipo = 'todas as ações';
+      if (filtroTipoAtual === 'curtida') textoTipo = 'apenas curtidas';
+      if (filtroTipoAtual === 'visualizacao') textoTipo = 'apenas visualizações';
+
+      var textoPeriodo = '';
+      if (filtroPeriodoAtual === '7') {
+        textoPeriodo = ' nos últimos 7 dias';
+      } else if (filtroPeriodoAtual === '30') {
+        textoPeriodo = ' nos últimos 30 dias';
+      }
+
+      labelResumo.textContent = 'Exibindo ' + textoTipo + textoPeriodo;
+    }
+  }
+
+  // ========================
+  // FILTROS (BOTÕES + PERÍODO)
+  // ========================
+  function configurarFiltros() {
+    var botoesFiltro = document.querySelectorAll('.filter-btn');
+    botoesFiltro.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        botoesFiltro.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+
+        var tipo = btn.getAttribute('data-filter') || 'todos';
+        filtroTipoAtual = tipo;
+        aplicarFiltros();
+      });
+    });
+
+    var selectPeriodo = document.getElementById('selectPeriodo');
+    if (selectPeriodo) {
+      selectPeriodo.addEventListener('change', function () {
+        filtroPeriodoAtual = selectPeriodo.value || 'all';
+        aplicarFiltros();
+      });
+    }
+  }
+
+  // ========================
+  // BUSCA NA NAVBAR (USANDO BASE LOCAL)
+  // ========================
+  const searchForm = document.getElementById('searchForm');
+  const searchInput = document.getElementById('searchInput');
+  const suggestionsBox = document.getElementById('searchSuggestions');
+
+  let TODOS_LIVROS_UI = [];
+
+  function mapLivroBaseParaUiLocal(livroBase) {
+    if (typeof mapLivroBaseParaUi === 'function') {
+      return mapLivroBaseParaUi(livroBase);
+    }
+
+    const generoPrincipal = Array.isArray(livroBase.generos) && livroBase.generos.length > 0
+      ? livroBase.generos[0]
+      : 'Livro';
+
+    const capa = 'https://via.placeholder.com/150x220?text=' +
+      encodeURIComponent(livroBase.titulo || 'Livro');
+
+    return {
+      titulo: livroBase.titulo,
+      autor: livroBase.autor,
+      capa: capa,
+      descricao: livroBase.sinopse,
+      genero: generoPrincipal
+    };
+  }
+
+  function carregarLivrosBaseParaBusca() {
+    if (typeof getLivrosBase !== 'function') return;
+    const base = getLivrosBase();
+    TODOS_LIVROS_UI = base.map(mapLivroBaseParaUiLocal);
+  }
+
+  function fecharSugestoes() {
+    if (!suggestionsBox) return;
+    suggestionsBox.classList.add('d-none');
+    suggestionsBox.innerHTML = '';
+  }
+
+  function mostrarSugestoes(termo) {
+    if (!suggestionsBox) return;
+
+    const q = (termo || '').toLowerCase().trim();
+    if (!q || q.length < 2 || !TODOS_LIVROS_UI.length) {
+      fecharSugestoes();
+      return;
+    }
+
+    const filtrados = TODOS_LIVROS_UI.filter(function (livro) {
+      const t = (livro.titulo || '').toLowerCase();
+      const a = (livro.autor || '').toLowerCase();
+      const g = (livro.genero || '').toLowerCase();
+      return t.includes(q) || a.includes(q) || g.includes(q);
+    }).slice(0, 5);
+
+    if (!filtrados.length) {
+      fecharSugestoes();
+      return;
+    }
+
+    suggestionsBox.innerHTML = '';
+
+    filtrados.forEach(function (livro) {
+      const item = document.createElement('div');
+      item.className = 'search-suggestion-item';
+
+      const inner = document.createElement('div');
+      inner.className = 'search-suggestion-item-inner';
+
+      const coverWrapper = document.createElement('div');
+      coverWrapper.className = 'search-suggestion-cover-wrapper';
+
+      const sk = document.createElement('div');
+      sk.className = 'search-thumb-skeleton';
+
+      const fb = document.createElement('div');
+      fb.className = 'search-thumb-fallback d-none';
+      fb.innerHTML = '<i class="bi bi-journal-bookmark"></i>';
+
+      const img = document.createElement('img');
+      img.className = 'search-suggestion-cover d-none';
+      img.alt = 'Capa de ' + (livro.titulo || 'Livro');
+      img.src = livro.capa || '';
+
+      coverWrapper.appendChild(sk);
+      coverWrapper.appendChild(img);
+      coverWrapper.appendChild(fb);
+
+      const content = document.createElement('div');
+      content.className = 'search-suggestion-content';
+
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'search-suggestion-title';
+      titleDiv.textContent = livro.titulo || 'Título desconhecido';
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'search-suggestion-meta';
+      metaDiv.textContent =
+        (livro.autor || 'Autor desconhecido') +
+        ' • ' +
+        (livro.genero || '');
+
+      content.appendChild(titleDiv);
+      content.appendChild(metaDiv);
+
+      inner.appendChild(coverWrapper);
+      inner.appendChild(content);
+      item.appendChild(inner);
+
+      item.addEventListener('click', function () {
+        if (searchInput) {
+          searchInput.value = livro.titulo;
+        }
+        fecharSugestoes();
+        window.location.href = 'explorar.html?q=' + encodeURIComponent(livro.titulo);
+      });
+
+      suggestionsBox.appendChild(item);
+
+      // simplificação: exibe logo a capa
+      sk.classList.add('d-none');
+      img.classList.remove('d-none');
+    });
+
+    suggestionsBox.classList.remove('d-none');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      mostrarSugestoes(searchInput.value);
+    });
+
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        fecharSugestoes();
+      }
+    });
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const termo = (searchInput && searchInput.value || '').trim();
+
+      if (!termo) {
+        fecharSugestoes();
+        return;
+      }
+
+      fecharSugestoes();
+      window.location.href = 'explorar.html?q=' + encodeURIComponent(termo);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    const dentroForm = searchForm && searchForm.contains(event.target);
+    const dentroSugestoes = suggestionsBox && suggestionsBox.contains(event.target);
+
+    if (!dentroForm && !dentroSugestoes) {
+      fecharSugestoes();
+    }
+  });
+
+  // ========================
+  // INIT
+  // ========================
+  (function init() {
+    carregarAtividade();
+    atualizarEstatisticas();
+    configurarFiltros();
+    carregarLivrosBaseParaBusca();
+    aplicarFiltros();
+  })();
+</script>
+
+</body>
+</html>

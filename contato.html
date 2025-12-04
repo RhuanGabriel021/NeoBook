@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>NeoBook - Contato</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap / Ícones / Fonte -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #fffdf5, #fff3c4);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #ffe57f, #ffd24d);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+    }
+
+    .navbar-brand span {
+      font-size: 1.1rem;
+    }
+
+    .navbar-nav .nav-link {
+      font-weight: 500;
+      position: relative;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    .navbar-nav .nav-link:hover {
+      opacity: 0.9;
+    }
+
+    .navbar-nav .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+    }
+
+    /* HEADER */
+    .page-header-box {
+      background: linear-gradient(135deg, #fff7d1, #ffe9a3);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 1.75rem 1.9rem;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-header-box h1 {
+      font-size: 1.9rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .page-header-box p {
+      margin-bottom: 0;
+      color: #5a4200;
+    }
+
+    /* LAYOUT CONTATO */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .contact-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contact-card {
+      background: #fffef8;
+      border-radius: 18px;
+      padding: 1.7rem 1.6rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .contact-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      border: none;
+      color: #fff;
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: linear-gradient(135deg, #f6d365, #f79f47);
+      border: none;
+      color: #fff;
+    }
+
+    .info-item {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;      /* centraliza verticalmente o ícone em todos */
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+}
+
+.info-icon {
+  flex-shrink: 0;           /* impede a bolinha de “achatar” */
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffe9a3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(90deg, #fff0b3, #ffe57f);
+      color: #5a4200;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      margin-bottom: 0;
+    }
+
+    footer .footer-links a {
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.65);
+      text-decoration: none;
+      margin: 0 4px;
+    }
+
+    footer .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* ===== AJUSTES MOBILE ===== */
+    @media (max-width: 768px) {
+      .navbar .container {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .page-header-box {
+        padding: 1.4rem 1.2rem;
+        margin-top: 1.2rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .page-header-box h1 {
+        font-size: 1.6rem;
+      }
+
+      .contact-card {
+        padding: 1.4rem 1.3rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .navbar-nav {
+        text-align: center;
+      }
+
+      footer .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.4rem;
+      }
+    }
+
+    /* ===========================
+       TEMA ESCURO (sem amarelo)
+       =========================== */
+    body.theme-dark {
+      background: radial-gradient(circle at top, #3b2f5c 0, #14121d 50%, #09080f 100%);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar {
+      background: linear-gradient(90deg, #3b2f5c, #5b3fa8);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .navbar-brand,
+    body.theme-dark .navbar-nav .nav-link {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link:hover,
+    body.theme-dark .navbar-nav .nav-link.active {
+      color: #ffffff;
+    }
+
+    /* barra ativa roxa no dark */
+    body.theme-dark .navbar-nav .nav-link.active::after {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+    }
+
+    body.theme-dark .page-header-box {
+      background: linear-gradient(135deg, #3f345f, #5d4b9b);
+      color: #f5f4ff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .page-header-box p {
+      color: #e2dcff;
+    }
+
+    body.theme-dark .contact-card {
+      background: #1d1a2a;
+      border-color: rgba(255,255,255,0.04);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .contact-card h2 {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .contact-card p,
+    body.theme-dark .contact-card label {
+      color: #d4cff8;
+    }
+/* Inputs e textarea no modo escuro */
+body.theme-dark .form-control {
+  background-color: #2a243e;              /* fundo escuro */
+  border-color: rgba(255,255,255,0.25);   /* borda clarinha */
+  color: #ffffff;                         /* texto digitado branco */
+}
+
+/* Placeholder branco no modo escuro */
+body.theme-dark .form-control::placeholder {
+  color: #ffffff;
+  opacity: 1;                             /* garante que fique forte */
+}
+
+    body.theme-dark .info-icon {
+      background: rgba(93, 75, 155, 0.55);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .text-muted {
+      color: #bdb5f6 !important;
+    }
+
+   /* inputs/textarea no dark */
+body.theme-dark .form-control {
+  background-color: #2a243e;
+  border-color: rgba(255,255,255,0.25);
+  color: #f5f4ff;
+}
+
+body.theme-dark .form-control::placeholder {
+  color: #ffffff;   /* placeholder branco */
+  opacity: 1;       /* garante que fique bem visível */
+}
+
+
+    body.theme-dark .form-control:focus {
+      border-color: #8c7ae6;
+      box-shadow: 0 0 0 0.16rem rgba(140, 122, 230, 0.5);
+    }
+
+    /* btn-primary roxo no dark */
+    body.theme-dark .btn-primary {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      border: none;
+      color: #ffffff;
+    }
+
+    body.theme-dark .btn-primary:hover,
+    body.theme-dark .btn-primary:focus {
+      background: linear-gradient(135deg, #6f5fc2, #9b8cf2);
+      border: none;
+      color: #ffffff;
+    }
+
+    body.theme-dark footer {
+      background: linear-gradient(90deg, #1a1725, #262137);
+      color: #dcd6ff;
+      border-top-color: rgba(255,255,255,0.08);
+    }
+
+    body.theme-dark footer p {
+      color: #dcd6ff;
+    }
+
+    body.theme-dark footer .footer-links a {
+      color: #e2dcff;
+    }
+
+    body.theme-dark footer .footer-links a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand me-0 me-md-2" href="index.html">
+      <i class="bi bi-journal-richtext fs-3"></i>
+      <span>NeoBook</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Alternar navegação">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-md-4 me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="index.html">Início</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="explorar-sem-login.html">Explorar</a>
+        </li>
+        <li class="nav-item">
+          <!-- Bloqueada para quem não está logado -->
+          <a class="nav-link" href="#" id="linkMinhaBiblioteca">Minha Biblioteca</a>
+        </li>
+        <li class="nav-item">
+          <!-- Bloqueada para quem não está logado -->
+          <a class="nav-link" href="#" id="linkAtividade">Atividade</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="small text-muted d-none d-md-inline">Fale com a NeoBook</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container pb-4 pb-md-5">
+
+    <div class="page-header-box">
+      <h1>Contato</h1>
+      <p>Envie uma mensagem para a equipe NeoBook.</p>
+    </div>
+
+    <div class="contact-wrapper">
+
+      <!-- FORMULÁRIO -->
+      <section class="contact-card">
+        <h2>Fale conosco</h2>
+        <p class="text-muted mb-3">
+          Preencha os campos abaixo e retornaremos o mais breve possível.
+        </p>
+
+        <form id="contatoForm">
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome completo</label>
+            <input type="text" class="form-control" id="nome" name="nome" placeholder="Digite seu Nome completo..." required>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="Digite seu E-mail..." required>
+          </div>
+
+          <div class="mb-3">
+            <label for="assunto" class="form-label">Assunto</label>
+            <input type="text" class="form-control" id="assunto" name="assunto" placeholder="Dúvida, sugestão, suporte..." required>
+          </div>
+
+          <div class="mb-3">
+            <label for="mensagem" class="form-label">Mensagem</label>
+            <textarea class="form-control" id="mensagem" name="mensagem" rows="5" placeholder="Escreva sua Mensagem..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-send me-1"></i> Enviar mensagem
+          </button>
+
+          <div id="contatoFeedback" class="mt-3 small" style="display:none;"></div>
+        </form>
+      </section>
+
+      <!-- INFORMAÇÕES RÁPIDAS -->
+      <aside class="contact-card">
+        <h2>Outros canais</h2>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="bi bi-envelope"></i>
+          </div>
+          <div>
+            <strong>E-mail de suporte</strong><br>
+            <span class="text-muted">suporte@neobook.com.br</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="bi bi-chat-dots"></i>
+          </div>
+          <div>
+            <strong>Atendimento</strong><br>
+            <span class="text-muted">Segunda a sexta, das 9h às 18h.</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <div>
+            <strong>Dados e privacidade</strong><br>
+            <span class="text-muted">
+              Para assuntos relacionados a dados pessoais,
+              consulte também nossa <a href="privacidade.html">Política de Privacidade</a>.
+            </span>
+          </div>
+        </div>
+
+        <hr>
+
+        <p class="small text-muted mb-0">
+          Dúvidas sobre termos, uso da plataforma ou integração com outros serviços?
+          Fique à vontade para explicar seu contexto na mensagem acima.
+        </p>
+      </aside>
+    </div>
+
+  </div>
+</main>
+
+<footer class="py-3">
+  <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+    <p class="mb-2 mb-md-0">© 2025 NeoBook — Todos os direitos reservados.</p>
+    <div class="footer-links">
+      <a href="termos.html">Termos de uso</a>•
+      <a href="privacidade.html">Privacidade</a>•
+      <a href="contato.html">Contato</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // =========================
+  // THEME GLOBAL
+  // =========================
+  const STORAGE_THEME_KEY    = 'neobook_theme';
+  const STORAGE_SETTINGS_KEY = 'neobook_user_settings';
+
+  function aplicarTemaNoBody(theme) {
+    if (theme === 'dark') {
+      document.body.classList.add('theme-dark');
+    } else {
+      document.body.classList.remove('theme-dark');
+    }
+  }
+
+  function aplicarTemaGlobalNeoBook() {
+    let theme = 'light';
+
+    try {
+      const salvo = localStorage.getItem(STORAGE_THEME_KEY);
+      if (salvo === 'dark' || salvo === 'light') {
+        theme = salvo;
+      } else {
+        const rawSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (rawSettings) {
+          const obj = JSON.parse(rawSettings);
+          if (obj && (obj.theme === 'dark' || obj.theme === 'light')) {
+            theme = obj.theme;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao ler tema global:', e);
+    }
+
+    aplicarTemaNoBody(theme);
+  }
+
+  // aplica tema assim que o script carrega
+  aplicarTemaGlobalNeoBook();
+
+  // =========================
+  // BLOQUEIO + FORM CONTATO
+  // =========================
+  document.addEventListener('DOMContentLoaded', function () {
+    const linkMinhaBiblioteca = document.getElementById('linkMinhaBiblioteca');
+    const linkAtividade = document.getElementById('linkAtividade');
+    const contatoForm = document.getElementById('contatoForm');
+
+    // Bloqueia "Minha Biblioteca" se não estiver logado
+    if (linkMinhaBiblioteca) {
+      linkMinhaBiblioteca.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert('Para acessar sua biblioteca, crie sua conta ou entre na sua conta NeoBook.');
+        window.location.href = 'login.html';
+      });
+    }
+
+    // Bloqueia "Atividade" se não estiver logado
+    if (linkAtividade) {
+      linkAtividade.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert('Para acessar sua atividade recente, crie sua conta ou entre na sua conta NeoBook.');
+        window.location.href = 'login.html';
+      });
+    }
+
+    // Feedback básico no front
+    if (contatoForm) {
+      contatoForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const feedback = document.getElementById('contatoFeedback');
+        feedback.style.display = 'block';
+        feedback.classList.remove('text-danger');
+        feedback.classList.add('text-success');
+        feedback.textContent = 'Mensagem enviada! Em breve entraremos em contato.';
+
+        // limpa campos (exemplo)
+        e.target.reset();
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

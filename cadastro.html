@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>NeoBook - Criar conta</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap / Ícones / Fonte -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(180deg, #fffdf5, #fff3c4);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #2b2b2b;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(90deg, #ffe57f, #ffd24d);
+      padding-top: 0.4rem;
+      padding-bottom: 0.4rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      color: #2b2b2b;
+    }
+
+    .navbar-brand span {
+      font-size: 1.1rem;
+    }
+
+    .navbar-nav .nav-link {
+      font-weight: 500;
+      position: relative;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      color: #333333;
+    }
+
+    .navbar-nav .nav-link:hover {
+      opacity: 0.9;
+      color: #111111;
+    }
+
+    .navbar-nav .nav-link.active {
+      font-weight: 600;
+      color: #111111;
+    }
+
+    .navbar-nav .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(0,0,0,0.08);
+    }
+
+    /* CARD DE CADASTRO */
+    .signup-card {
+      max-width: 460px;
+      width: 100%;
+      background: #fffdf5;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+      padding: 2.2rem 2rem;
+    }
+
+    .signup-card h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.25rem;
+      color: #222222;
+    }
+
+    .signup-subtitle {
+      font-size: 0.9rem;
+      color: #6b5a20;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #333333;
+    }
+
+    .form-control {
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .form-control:focus {
+      border-color: #f2c94c;
+      box-shadow: 0 0 0 0.15rem rgba(242, 201, 76, 0.45);
+    }
+
+    .btn-signup {
+      border-radius: 999px;
+      width: 100%;
+      font-weight: 600;
+      background: linear-gradient(135deg, #f2c94c, #f2994a);
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-signup:hover {
+      background: linear-gradient(135deg, #f6d365, #f79f47);
+      color: #ffffff;
+    }
+
+    .signup-extra {
+      font-size: 0.85rem;
+      color: #6b5a20;
+      margin-top: 1rem;
+    }
+
+    .signup-extra a {
+      font-weight: 600;
+      text-decoration: none;
+      color: #b8860b;
+    }
+
+    .signup-extra a:hover {
+      text-decoration: underline;
+    }
+
+    .alert-signup {
+      font-size: 0.85rem;
+      border-radius: 999px;
+      padding: 0.55rem 0.9rem;
+    }
+
+    /* SOCIAL LOGIN / SIGNUP */
+    .social-login-btn {
+      border-radius: 999px;
+      width: 100%;
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+    }
+
+    .btn-google {
+      background: #ffffff;
+      border: 1px solid rgba(0,0,0,0.08);
+      color: #333333;
+    }
+
+    .btn-google:hover {
+      background: #f9f9f9;
+    }
+
+    .btn-apple {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000;
+    }
+
+    .btn-apple:hover {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    .social-separator {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: #8a7a35;
+      margin: 1.2rem 0;
+    }
+
+    .social-separator span.line {
+      flex: 1;
+      height: 1px;
+      background: rgba(0,0,0,0.1);
+    }
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(90deg, #fff0b3, #ffe57f);
+      color: #5a4200;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      margin-bottom: 0;
+    }
+
+    footer .footer-links a {
+      font-size: 0.8rem;
+      color: rgba(0,0,0,0.65);
+      text-decoration: none;
+      margin: 0 4px;
+    }
+
+    footer .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Ajustes mobile */
+    @media (max-width: 768px) {
+      .navbar .container {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .navbar-brand span {
+        font-size: 1rem;
+      }
+
+      .navbar-nav {
+        text-align: center;
+      }
+
+      main {
+        padding: 1.5rem 1rem;
+      }
+
+      .signup-card {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .signup-card {
+        padding: 1.8rem 1.4rem;
+      }
+
+      .signup-card h1 {
+        font-size: 1.4rem;
+      }
+
+      .social-login-btn {
+        font-size: 0.85rem;
+      }
+
+      footer .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.4rem;
+      }
+    }
+
+    /* ===========================
+       TEMA ESCURO (sem amarelo)
+       =========================== */
+    body.theme-dark {
+      background: radial-gradient(circle at top, #3b2f5c 0, #14121d 50%, #09080f 100%);
+      color: #f5f4ff;
+    }
+
+    /* força textos claros no dark */
+    body.theme-dark,
+    body.theme-dark p,
+    body.theme-dark span,
+    body.theme-dark li,
+    body.theme-dark h1,
+    body.theme-dark h2,
+    body.theme-dark h3,
+    body.theme-dark h4,
+    body.theme-dark h5,
+    body.theme-dark h6 {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar {
+      background: linear-gradient(90deg, #3b2f5c, #5b3fa8);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    body.theme-dark .navbar-brand,
+    body.theme-dark .navbar-brand span {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link {
+      color: #e2dcff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link:hover,
+    body.theme-dark .navbar-nav .nav-link.active {
+      color: #ffffff;
+    }
+
+    body.theme-dark .navbar-nav .nav-link.active::after {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+    }
+
+    body.theme-dark .nav-divider {
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* Card no dark */
+    body.theme-dark .signup-card {
+      background: #1d1a2a;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.85);
+    }
+
+    body.theme-dark .signup-card h1 {
+      color: #ffffff;
+    }
+
+    body.theme-dark .signup-subtitle {
+      color: #d4cff8;
+    }
+
+    body.theme-dark .form-label {
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .form-control {
+      background-color: #2a243e;
+      border-color: rgba(255,255,255,0.25);
+      color: #f5f4ff;
+    }
+
+    body.theme-dark .form-control::placeholder {
+      color: #a49cd8;
+    }
+
+    body.theme-dark .form-control:focus {
+      border-color: #8c7ae6;
+      box-shadow: 0 0 0 0.16rem rgba(140, 122, 230, 0.5);
+    }
+
+    /* Botão principal no dark (roxo) */
+    body.theme-dark .btn-signup {
+      background: linear-gradient(135deg, #5d4b9b, #8c7ae6);
+      color: #ffffff;
+    }
+
+    body.theme-dark .btn-signup:hover {
+      background: linear-gradient(135deg, #6f5fc2, #9b8cf2);
+      color: #ffffff;
+    }
+
+    /* Social buttons no dark */
+    body.theme-dark .btn-google {
+      background: #f5f5f5;
+      border-color: rgba(255,255,255,0.2);
+      color: #222222;
+    }
+
+    body.theme-dark .btn-google:hover {
+      background: #e9e9e9;
+    }
+
+    body.theme-dark .btn-apple {
+      background: #000000;
+      border-color: #000000;
+      color: #ffffff;
+    }
+
+    body.theme-dark .social-separator {
+      color: #d4cff8;
+    }
+
+    body.theme-dark .social-separator span.line {
+      background: rgba(255,255,255,0.18);
+    }
+
+    body.theme-dark .signup-extra {
+      color: #d4cff8;
+    }
+
+    body.theme-dark .signup-extra a {
+      color: #9b8cf2;
+    }
+
+    body.theme-dark .signup-extra a:hover {
+      color: #c3b7ff;
+    }
+
+    body.theme-dark .alert-signup {
+      background-color: rgba(140,122,230,0.12);
+      border-color: rgba(140,122,230,0.4);
+      color: #e2dcff;
+    }
+
+    /* Footer dark */
+    body.theme-dark footer {
+      background: linear-gradient(90deg, #1a1725, #262137);
+      color: #dcd6ff;
+      border-top-color: rgba(255,255,255,0.08);
+    }
+
+    body.theme-dark footer p {
+      color: #dcd6ff;
+    }
+
+    body.theme-dark footer .footer-links a {
+      color: #e2dcff;
+    }
+
+    body.theme-dark footer .footer-links a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light shadow-sm">
+  <div class="container">
+    <a class="navbar-brand me-0 me-md-2" href="index.html">
+      <i class="bi bi-journal-richtext fs-3"></i>
+      <span>NeoBook</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Alternar navegação">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-md-4 me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="index.html">Início</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="explorar-sem-login.html">Explorar</a>
+        </li>
+        <li class="nav-item">
+          <!-- bloqueado: precisa de conta -->
+          <a class="nav-link" href="#" id="linkMinhaBiblioteca">Minha Biblioteca</a>
+        </li>
+        <li class="nav-item">
+          <!-- bloqueado: precisa de conta -->
+          <a class="nav-link" href="#" id="linkAtividade">Atividade</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- CONTEÚDO -->
+<main>
+  <div class="signup-card">
+    <h1>Criar sua conta na NeoBook</h1>
+    <p class="signup-subtitle">
+      Leve sua estante para qualquer lugar. Crie sua conta em poucos segundos.
+    </p>
+
+    <div id="alertSignup" class="alert alert-warning alert-signup d-none" role="alert">
+      Para acessar todos os recursos, crie sua conta gratuitamente.
+    </div>
+
+    <!-- CADASTRO SOCIAL -->
+    <div class="mb-3 d-grid gap-2">
+      <button type="button" id="btnCadastroGoogle" class="btn social-login-btn btn-google">
+        <i class="bi bi-google"></i>
+        <span1>Criar conta com Google</span1>
+      </button>
+      <button type="button" id="btnCadastroApple" class="btn social-login-btn btn-apple">
+        <i class="bi bi-apple"></i>
+        <span>Entrar com ID Apple</span>
+      </button>
+    </div>
+
+    <div class="social-separator">
+      <span class="line"></span>
+      <span>ou crie com seu e-mail</span>
+      <span class="line"></span>
+    </div>
+
+    <!-- FORMULÁRIO DE CADASTRO -->
+    <form id="signupForm" novalidate>
+      <div class="mb-3">
+        <label for="nome" class="form-label">Nome completo</label>
+        <input
+          type="text"
+          id="nome"
+          class="form-control"
+          placeholder="Seu nome"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          placeholder="seuemail@exemplo.com"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="senha" class="form-label">Criar senha</label>
+        <input
+          type="password"
+          id="senha"
+          class="form-control"
+          placeholder="Mínimo de 6 caracteres"
+          required
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="confirmarSenha" class="form-label">Confirmar senha</label>
+        <input
+          type="password"
+          id="confirmarSenha"
+          class="form-control"
+          placeholder="Repita a senha"
+          required
+        >
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="aceitoTermos">
+        <label class="form-check-label" for="aceitoTermos" style="font-size: 0.85rem;">
+          Li e aceito os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de Privacidade</a>.
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-signup">
+        Criar conta
+      </button>
+    </form>
+
+    <p class="signup-extra">
+      Já tem conta?
+      <a href="login.html">Entrar na sua conta</a>
+    </p>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="py-3">
+  <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between">
+    <p class="mb-2 mb-md-0">© 2025 NeoBook — Todos os direitos reservados.</p>
+    <div class="footer-links">
+      <a href="termos.html">Termos de uso</a>•
+      <a href="privacidade.html">Privacidade</a>•
+      <a href="contato.html">Contato</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Tema global (mesma lógica da página de configurações)
+  const STORAGE_THEME_KEY    = 'neobook_theme';
+  const STORAGE_SETTINGS_KEY = 'neobook_user_settings';
+
+  function aplicarTemaNoBody(theme) {
+    const body = document.body;
+    if (theme === 'dark') {
+      body.classList.add('theme-dark');
+    } else {
+      body.classList.remove('theme-dark');
+    }
+  }
+
+  function aplicarTemaGlobalNeoBook() {
+    let theme = 'light';
+
+    try {
+      // 1) tenta chave dedicada
+      const salvo = localStorage.getItem(STORAGE_THEME_KEY);
+      if (salvo === 'dark' || salvo === 'light') {
+        theme = salvo;
+      } else {
+        // 2) fallback: tenta ler do objeto de configurações geral
+        const rawSettings = localStorage.getItem(STORAGE_SETTINGS_KEY);
+        if (rawSettings) {
+          const obj = JSON.parse(rawSettings);
+          if (obj && (obj.theme === 'dark' || obj.theme === 'light')) {
+            theme = obj.theme;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao ler tema global:', e);
+    }
+
+    aplicarTemaNoBody(theme);
+  }
+
+  // Aplica o tema assim que o script carrega
+  aplicarTemaGlobalNeoBook();
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const linkMinhaBiblioteca = document.getElementById('linkMinhaBiblioteca');
+    const linkAtividade = document.getElementById('linkAtividade');
+
+    const signupForm = document.getElementById('signupForm');
+    const nomeInput = document.getElementById('nome');
+    const emailInput = document.getElementById('email');
+    const senhaInput = document.getElementById('senha');
+    const confirmarSenhaInput = document.getElementById('confirmarSenha');
+    const aceitoTermos = document.getElementById('aceitoTermos');
+
+    const btnCadastroGoogle = document.getElementById('btnCadastroGoogle');
+    const btnCadastroApple = document.getElementById('btnCadastroApple');
+
+    const alertSignup = document.getElementById('alertSignup');
+
+    // Bloqueia "Minha Biblioteca" se não estiver logado
+    if (linkMinhaBiblioteca) {
+      linkMinhaBiblioteca.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert('Para acessar sua biblioteca, crie sua conta ou entre na sua conta NeoBook.');
+        window.location.href = 'cadastro.html';
+      });
+    }
+
+    // Bloqueia "Atividade" se não estiver logado
+    if (linkAtividade) {
+      linkAtividade.addEventListener('click', function (event) {
+        event.preventDefault();
+        alert('Para ver sua atividade recente, crie sua conta ou entre na sua conta NeoBook.');
+        window.location.href = 'cadastro.html';
+      });
+    }
+
+    // Cadastro via formulário normal
+    if (signupForm) {
+      signupForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const nome = nomeInput.value.trim();
+        const email = emailInput.value.trim();
+        const senha = senhaInput.value.trim();
+        const confirmar = confirmarSenhaInput.value.trim();
+
+        if (!nome || !email || !senha || !confirmar) {
+          alert('Preencha todos os campos para continuar.');
+          return;
+        }
+
+        if (senha.length < 6) {
+          alert('A senha deve ter pelo menos 6 caracteres.');
+          return;
+        }
+
+        if (senha !== confirmar) {
+          alert('A confirmação de senha não confere.');
+          return;
+        }
+
+        if (!aceitoTermos.checked) {
+          alert('Você precisa aceitar os Termos de uso e a Política de Privacidade.');
+          return;
+        }
+
+        // Aqui você chamaria seu backend para criar o usuário
+        alert('Conta criada com sucesso! Agora é só entrar com seu e-mail e senha.');
+        window.location.href = 'login.html';
+      });
+    }
+
+    // "Cadastro" com Google (simulação)
+    if (btnCadastroGoogle) {
+      btnCadastroGoogle.addEventListener('click', function () {
+        alert('Cadastro com Google. Agora é só entrar na sua conta!');
+        window.location.href = 'login.html';
+      });
+    }
+
+    // "Cadastro" com Apple (simulação)
+    if (btnCadastroApple) {
+      btnCadastroApple.addEventListener('click', function () {
+        alert('Cadastro com ID Apple. Agora é só entrar na sua conta!');
+        window.location.href = 'login.html';
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
